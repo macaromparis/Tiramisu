@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日系企業面接シミュレーター - 音声対応版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-left: 5px solid #e60012;
+        }
+        
+        h1 {
+            color: #1a2b5f;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .interview-panel {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel-header {
+            background-color: #1a2b5f;
+            color: white;
+            padding: 18px 25px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .panel-header i {
+            font-size: 1.4rem;
+        }
+        
+        .interview-display {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            max-height: 500px;
+            background-color: #f9fafc;
+        }
+        
+        .message {
+            margin-bottom: 22px;
+            display: flex;
+            max-width: 85%;
+        }
+        
+        .interviewer-message {
+            flex-direction: row;
+        }
+        
+        .user-message {
+            flex-direction: row-reverse;
+            margin-left: auto;
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.5rem;
+            margin: 0 12px;
+        }
+        
+        .interviewer-avatar {
+            background-color: #e60012;
+            color: white;
+        }
+        
+        .user-avatar {
+            background-color: #1a2b5f;
+            color: white;
+        }
+        
+        .message-content {
+            padding: 16px 20px;
+            border-radius: 18px;
+            position: relative;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+            max-width: calc(100% - 70px);
+        }
+        
+        .interviewer-content {
+            background-color: white;
+            border: 1px solid #e1e5eb;
+            border-top-left-radius: 5px;
+            color: #333;
+        }
+        
+        .user-content {
+            background-color: #e9f2ff;
+            border: 1px solid #c5d9ff;
+            border-top-right-radius: 5px;
+            color: #1a2b5f;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .interviewer-sender {
+            color: #e60012;
+        }
+        
+        .user-sender {
+            color: #1a2b5f;
+            text-align: right;
+        }
+        
+        .voice-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .voice-btn {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .voice-btn:hover {
+            background-color: rgba(0,0,0,0.05);
+            color: #1a2b5f;
+        }
+        
+        .voice-btn.active {
+            color: #e60012;
+        }
+        
+        .input-panel {
+            padding: 25px;
+            border-top: 1px solid #eee;
+            background-color: white;
+        }
+        
+        .input-area {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        textarea {
+            flex: 1;
+            padding: 16px 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 100px;
+            max-height: 150px;
+            transition: all 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #1a2b5f;
+            box-shadow: 0 0 0 3px rgba(26, 43, 95, 0.1);
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        button {
+            padding: 14px 22px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: #1a2b5f;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #0e1a40;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #f0f3f9;
+            color: #1a2b5f;
+            border: 1px solid #d1d9e6;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e4eaf5;
+        }
+        
+        .btn-voice {
+            background-color: #0a6c4f;
+            color: white;
+        }
+        
+        .btn-voice:hover {
+            background-color: #07563e;
+        }
+        
+        .btn-voice.active {
+            background-color: #e60012;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(230, 0, 18, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(230, 0, 18, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(230, 0, 18, 0); }
+        }
+        
+        .voice-controls-panel {
+            padding: 15px;
+            background-color: #f9fafc;
+            border-radius: 10px;
+            border: 1px solid #e1e5eb;
+            margin-top: 15px;
+        }
+        
+        .voice-controls-panel h4 {
+            color: #1a2b5f;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .voice-settings {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .voice-setting {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .voice-setting label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .voice-setting select,
+        .voice-setting input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: white;
+        }
+        
+        .side-panel {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .info-card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            padding: 18px 25px;
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .questions-header {
+            background-color: #e60012;
+        }
+        
+        .tips-header {
+            background-color: #0a6c4f;
+        }
+        
+        .card-content {
+            padding: 25px;
+        }
+        
+        .question-list {
+            list-style-type: none;
+        }
+        
+        .question-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background-color: #f9fafc;
+            border-radius: 8px;
+            border-left: 4px solid #1a2b5f;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .question-item:hover {
+            background-color: #eef2fa;
+            transform: translateX(5px);
+        }
+        
+        .question-play {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+        
+        .question-play:hover {
+            color: #e60012;
+            background-color: rgba(230, 0, 18, 0.1);
+        }
+        
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tip-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .tip-icon {
+            width: 36px;
+            height: 36px;
+            background-color: #0a6c4f;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1rem;
+        }
+        
+        .tip-content h4 {
+            margin-bottom: 8px;
+            color: #1a2b5f;
+        }
+        
+        .tip-content p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .generated-answer {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f0f7ff;
+            border-radius: 10px;
+            border-left: 5px solid #1a2b5f;
+            display: none;
+        }
+        
+        .generated-answer h4 {
+            color: #1a2b5f;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .generated-answer p {
+            line-height: 1.7;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #666;
+            font-size: 0.9rem;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .language-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .lang-btn {
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background-color: transparent;
+            color: #666;
+        }
+        
+        .lang-btn.active {
+            background-color: #1a2b5f;
+            color: white;
+        }
+        
+        .speech-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .speech-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #ddd;
+            transition: all 0.3s;
+        }
+        
+        .speech-indicator.active {
+            background-color: #0a6c4f;
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .input-area {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+            
+            .language-toggle {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 20px;
+                justify-content: center;
+            }
+            
+            .voice-settings {
+                flex-direction: column;
+            }
+            
+            .voice-setting {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="language-toggle">
+        <button class="lang-btn active" id="lang-ja">日本語</button>
+        <button class="lang-btn" id="lang-zh">中文</button>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-microphone-alt"></i> 日系企業面接シミュレーター - 音声対応版</h1>
+            <p class="subtitle">音声合成・認識機能付きAI対話型面接練習システム</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="interview-panel">
+                <div class="panel-header">
+                    <div class="header-left">
+                        <i class="fas fa-comments"></i>
+                        <span>面接対話シミュレーション</span>
+                    </div>
+                    <div class="speech-status">
+                        <div class="speech-indicator" id="speech-indicator"></div>
+                        <span id="speech-status-text">音声待機中</span>
+                    </div>
+                </div>
+                
+                <div class="interview-display" id="interview-display">
+                    <!-- 对话内容将通过JavaScript动态添加 -->
+                    <div class="message interviewer-message">
+                        <div class="avatar interviewer-avatar">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="message-content interviewer-content">
+                            <div class="message-sender interviewer-sender">
+                                <span>面接官</span>
+                                <div class="voice-controls">
+                                    <button class="voice-btn" title="このメッセージを読み上げる">
+                                        <i class="fas fa-volume-up"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="message-text">こんにちは。本日はお時間をいただきありがとうございます。では、簡単な自己紹介からお願いできますか？</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-panel">
+                    <div class="input-area">
+                        <textarea id="user-input" placeholder="ここにあなたの回答を入力してください..."></textarea>
+                        <div class="action-buttons">
+                            <button class="btn-primary" id="send-btn">
+                                <i class="fas fa-paper-plane"></i> 回答を送信
+                            </button>
+                            <button class="btn-secondary" id="generate-btn">
+                                <i class="fas fa-lightbulb"></i> 回答例を生成
+                            </button>
+                            <button class="btn-voice" id="speak-btn">
+                                <i class="fas fa-microphone"></i> 音声入力
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="voice-controls-panel">
+                        <h4><i class="fas fa-volume-up"></i> 音声設定</h4>
+                        <div class="voice-settings">
+                            <div class="voice-setting">
+                                <label for="voice-select">音声スタイル:</label>
+                                <select id="voice-select">
+                                    <option value="default">デフォルト音声</option>
+                                    <option value="female1">女性音声 1</option>
+                                    <option value="female2">女性音声 2</option>
+                                    <option value="male1">男性音声 1</option>
+                                </select>
+                            </div>
+                            <div class="voice-setting">
+                                <label for="rate-select">話す速度:</label>
+                                <select id="rate-select">
+                                    <option value="0.8">ゆっくり</option>
+                                    <option value="1.0" selected>標準</option>
+                                    <option value="1.2">少し速く</option>
+                                    <option value="1.5">速く</option>
+                                </select>
+                            </div>
+                            <div class="voice-setting">
+                                <label for="auto-speak">
+                                    <input type="checkbox" id="auto-speak" checked> 質問を自動読み上げ
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="generated-answer" id="generated-answer">
+                        <h4><i class="fas fa-robot"></i> AI生成の回答例</h4>
+                        <div class="voice-controls" style="margin-bottom: 10px;">
+                            <button class="voice-btn" id="read-answer-btn" title="回答例を読み上げる">
+                                <i class="fas fa-volume-up"></i> 読み上げる
+                            </button>
+                        </div>
+                        <p id="answer-text">ここに生成された回答例が表示されます。</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="side-panel">
+                <div class="info-card">
+                    <div class="card-header questions-header">
+                        <i class="fas fa-question-circle"></i>
+                        <span>よくある面接質問</span>
+                    </div>
+                    <div class="card-content">
+                        <ul class="question-list" id="question-list">
+                            <!-- 问题列表将通过JavaScript动态添加 -->
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <div class="card-header tips-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>音声機能の使い方</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="tip-item">
+                            <div class="tip-icon">
+                                <i class="fas fa-volume-up"></i>
+                            </div>
+                            <div class="tip-content">
+                                <h4>質問の音声読み上げ</h4>
+                                <p>面接官のメッセージ横のスピーカーアイコンをクリックすると、質問を音声で聞くことができます。自動読み上げも設定可能です。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item">
+                            <div class="tip-icon">
+                                <i class="fas fa-microphone"></i>
+                            </div>
+                            <div class="tip-content">
+                                <h4>音声入力機能</h4>
+                                <p>「音声入力」ボタンを押して話すと、自動的に文字に変換されます。実際の面接での発話練習に最適です。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item">
+                            <div class="tip-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="tip-content">
+                                <h4>回答例の音声再生</h4>
+                                <p>AIが生成した回答例も音声で聞くことができます。正しい日本語の発音とイントネーションを学べます。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="tip-item">
+                            <div class="tip-icon">
+                                <i class="fas fa-sliders-h"></i>
+                            </div>
+                            <div class="tip-content">
+                                <h4>音声設定の調整</h4>
+                                <p>話す速度や音声の種類を変更できます。自分の学習スタイルに合わせて調整しましょう。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2023 日系企業面接シミュレーター - 音声対応版 - このツールは面接練習を支援することを目的としています。実際の面接では企業の文化や面接官のスタイルに合わせて対応してください。</p>
+            <p style="margin-top: 10px; font-size: 0.8rem;">
+                <i class="fas fa-info-circle"></i> 音声機能はブラウザのWeb Speech APIを使用しています。一部のブラウザでは制限がある場合があります。
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // 语言切换功能
+        document.getElementById('lang-ja').addEventListener('click', function() {
+            setLanguage('ja');
+        });
+        
+        document.getElementById('lang-zh').addEventListener('click', function() {
+            setLanguage('zh');
+        });
+        
+        function setLanguage(lang) {
+            const jaBtn = document.getElementById('lang-ja');
+            const zhBtn = document.getElementById('lang-zh');
+            
+            if (lang === 'ja') {
+                jaBtn.classList.add('active');
+                zhBtn.classList.remove('active');
+                // 在实际应用中，这里会加载日语文案
+                console.log('切换为日语');
+            } else {
+                jaBtn.classList.remove('active');
+                zhBtn.classList.add('active');
+                // 在实际应用中，这里会加载中文文案
+                console.log('切换为中文');
+            }
+        }
+        
+        // 语音合成对象
+        let speechSynthesis = window.speechSynthesis;
+        let currentUtterance = null;
+        let isSpeechActive = false;
+        
+        // 语音识别对象
+        let speechRecognition = null;
+        let isListening = false;
+        
+        // 面试问题和答案数据
+        const interviewQuestions = [
+            {
+                id: 1,
+                question: "自己紹介をお願いします。",
+                category: "基本情報"
+            },
+            {
+                id: 2,
+                question: "当社を志望する理由は何ですか？",
+                category: "志望動機"
+            },
+            {
+                id: 3,
+                question: "あなたの長所と短所を教えてください。",
+                category: "自己分析"
+            },
+            {
+                id: 4,
+                question: "これまでのキャリアで最も困難だった経験と、それをどう乗り越えたか教えてください。",
+                category: "経験・実績"
+            },
+            {
+                id: 5,
+                question: "5年後、どのようなキャリアを築いていたいですか？",
+                category: "キャリアプラン"
+            },
+            {
+                id: 6,
+                question: "チームで意見が対立した時、どのように対応しますか？",
+                category: "チームワーク"
+            },
+            {
+                id: 7,
+                question: "なぜ前職を退職したのですか？",
+                category: "転職理由"
+            },
+            {
+                id: 8,
+                question: "当社でどのような貢献ができると思いますか？",
+                category: "貢献可能性"
+            },
+            {
+                id: 9,
+                question: "仕事で最も大切にしている価値観は何ですか？",
+                category: "価値観"
+            },
+            {
+                id: 10,
+                question: "最後に、何か質問はありますか？",
+                category: "逆質問"
+            }
+        ];
+        
+        // 示例答案
+        const sampleAnswers = {
+            1: "はい、[Your Name]と申します。[大学名/専門]を卒業後、[前職/経験]で[具体的な業務内容]に携わってきました。特に[特定のスキルや経験]の分野で実績を積み、[具体的な成果]を達成しました。貴社では[応募職種]の分野で自分の経験を活かし、チームに貢献したいと考えております。",
+            2: "御社を志望する理由は、[具体的な企業の特徴や事業内容]に強い共感を抱いたからです。特に[具体的なプロジェクトや企業理念]に深く感銘を受け、自分もその一員として貢献したいと考えました。また、私の[特定のスキルや経験]が御社の[具体的な業務]で活かせると確信しております。",
+            3: "私の長所は、粘り強く課題に取り組むことができる点です。たとえば[具体的なエピソード]。短所は完璧を追求しすぎることがある点ですが、現在は優先順位をつけて効率的に仕事を進める方法を学んでいます。",
+            4: "前職で[具体的な困難なプロジェクト]に取り組んだ際、[具体的な問題]に直面しました。そこで私は[具体的な対策]を講じ、チームメンバーと協力しながら[解決方法]を実施しました。その結果、[具体的な成果]を達成することができ、この経験から[学んだこと]を学びました。",
+            5: "5年後には、御社の[具体的な部署やプロジェクト]で中核メンバーとして活躍し、[具体的なスキル]をさらに磨きながら、後輩の指導にも携わりたいと考えています。長期的には、御社の成長に貢献できる管理職としての役割も担えればと思っています。",
+            6: "意見が対立した際は、まず双方の意見を丁寧に聴き、共通の目標を見出すよう努めます。前職では[具体的なエピソード]があり、その際には[具体的な解決方法]で問題を解決しました。対立を創造的な議論に変え、より良い結論を導くことを心がけています。",
+            7: "前職では多くのことを学び、成長することができましたが、[具体的な理由、例えば: より専門性の高い分野に挑戦したい、御社のようなグローバルな環境で働きたいなど]という理由から、新たなチャレンジの場を求めて退職を決意しました。",
+            8: "御社では、私の[具体的なスキルや経験]を活かして、[具体的な業務やプロジェクト]に貢献できると考えています。特に[特定の分野]での経験を活かし、[具体的な成果]を達成することで、チームと御社全体の発展に寄与したいです。",
+            9: "私が仕事で最も大切にしているのは『誠実さ』と『継続的な改善』です。誠実に仕事に取り組むことで信頼関係を築き、常に改善を意識することで業務の効率化と品質向上に努めてきました。この価値観は御社の[企業理念や価値観]とも合致していると考えています。",
+            10: "はい、御社の[具体的な事業やプロジェクト]について、現在どのような課題に直面されているのか、またその解決に向けてどのようなアプローチを取られているのか、お伺いできればと思います。"
+        };
+        
+        // 当前面试问题索引
+        let currentQuestionIndex = 0;
+        
+        // 更新语音状态显示
+        function updateSpeechStatus(text, isActive = false) {
+            const indicator = document.getElementById('speech-indicator');
+            const statusText = document.getElementById('speech-status-text');
+            
+            statusText.textContent = text;
+            
+            if (isActive) {
+                indicator.classList.add('active');
+            } else {
+                indicator.classList.remove('active');
+            }
+        }
+        
+        // 停止所有语音
+        function stopAllSpeech() {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+            
+            if (currentUtterance) {
+                currentUtterance = null;
+            }
+            
+            isSpeechActive = false;
+            updateSpeechStatus('音声待機中', false);
+        }
+        
+        // 使用语音合成朗读文本
+        function speakText(text, rate = 1.0, voiceType = 'default') {
+            // 停止当前的语音
+            stopAllSpeech();
+            
+            // 创建新的语音实例
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            
+            // 设置语言为日语
+            currentUtterance.lang = 'ja-JP';
+            
+            // 设置语速
+            currentUtterance.rate = parseFloat(rate);
+            
+            // 设置音调
+            currentUtterance.pitch = 1.0;
+            
+            // 设置音量
+            currentUtterance.volume = 1.0;
+            
+            // 获取可用的语音
+            const voices = speechSynthesis.getVoices();
+            let selectedVoice = null;
+            
+            // 根据设置选择语音
+            if (voices.length > 0) {
+                if (voiceType === 'female1') {
+                    // 尝试找日语女性声音
+                    selectedVoice = voices.find(voice => 
+                        voice.lang.includes('ja') && 
+                        voice.name.toLowerCase().includes('female')
+                    ) || voices.find(voice => voice.lang.includes('ja'));
+                } else if (voiceType === 'female2') {
+                    // 尝试找其他女性声音
+                    selectedVoice = voices.find(voice => 
+                        voice.lang.includes('ja') && 
+                        (voice.name.toLowerCase().includes('woman') || 
+                         voice.name.toLowerCase().includes('女'))
+                    ) || voices.find(voice => voice.lang.includes('ja'));
+                } else if (voiceType === 'male1') {
+                    // 尝试找日语男性声音
+                    selectedVoice = voices.find(voice => 
+                        voice.lang.includes('ja') && 
+                        voice.name.toLowerCase().includes('male')
+                    ) || voices.find(voice => voice.lang.includes('ja'));
+                } else {
+                    // 默认语音（日语）
+                    selectedVoice = voices.find(voice => voice.lang.includes('ja')) || voices[0];
+                }
+                
+                if (selectedVoice) {
+                    currentUtterance.voice = selectedVoice;
+                }
+            }
+            
+            // 语音开始时的回调
+            currentUtterance.onstart = function() {
+                isSpeechActive = true;
+                updateSpeechStatus('音声再生中', true);
+            };
+            
+            // 语音结束时的回调
+            currentUtterance.onend = function() {
+                isSpeechActive = false;
+                updateSpeechStatus('音声待機中', false);
+                currentUtterance = null;
+            };
+            
+            // 语音错误时的回调
+            currentUtterance.onerror = function(event) {
+                console.error('语音合成错误:', event);
+                isSpeechActive = false;
+                updateSpeechStatus('音声エラー', false);
+                currentUtterance = null;
+            };
+            
+            // 开始语音合成
+            speechSynthesis.speak(currentUtterance);
+        }
+        
+        // 初始化语音识别
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                speechRecognition = new SpeechRecognition();
+                
+                // 设置识别语言为日语
+                speechRecognition.lang = 'ja-JP';
+                
+                // 设置持续识别
+                speechRecognition.continuous = false;
+                
+                // 设置临时结果
+                speechRecognition.interimResults = false;
+                
+                // 识别开始时的回调
+                speechRecognition.onstart = function() {
+                    isListening = true;
+                    document.getElementById('speak-btn').classList.add('active');
+                    updateSpeechStatus('音声認識中', true);
+                };
+                
+                // 识别结束时的回调
+                speechRecognition.onend = function() {
+                    isListening = false;
+                    document.getElementById('speak-btn').classList.remove('active');
+                    updateSpeechStatus('音声待機中', false);
+                };
+                
+                // 识别结果回调
+                speechRecognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('user-input').value = transcript;
+                    
+                    // 自动停止识别
+                    speechRecognition.stop();
+                };
+                
+                // 识别错误回调
+                speechRecognition.onerror = function(event) {
+                    console.error('语音识别错误:', event.error);
+                    isListening = false;
+                    document.getElementById('speak-btn').classList.remove('active');
+                    updateSpeechStatus('音声認識エラー', false);
+                    
+                    if (event.error === 'not-allowed') {
+                        alert('マイクへのアクセスが許可されていません。ブラウザの設定でマイクの使用を許可してください。');
+                    }
+                };
+                
+                console.log('语音识别初始化成功');
+            } else {
+                console.warn('このブラウザは音声認識をサポートしていません。');
+                document.getElementById('speak-btn').style.display = 'none';
+            }
+        }
+        
+        // 初始化问题列表
+        function initializeQuestionList() {
+            const questionList = document.getElementById('question-list');
+            questionList.innerHTML = '';
+            
+            interviewQuestions.forEach((q, index) => {
+                const questionItem = document.createElement('li');
+                questionItem.className = 'question-item';
+                questionItem.innerHTML = `
+                    <div>
+                        <strong>${q.category}</strong><br>
+                        ${q.question}
+                    </div>
+                    <button class="question-play" title="この質問を読み上げる" data-index="${index}">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                `;
+                
+                // 点击问题项
+                questionItem.addEventListener('click', (e) => {
+                    if (!e.target.classList.contains('question-play')) {
+                        askQuestion(index);
+                    }
+                });
+                
+                // 点击播放按钮
+                const playBtn = questionItem.querySelector('.question-play');
+                playBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const questionText = interviewQuestions[index].question;
+                    const rate = document.getElementById('rate-select').value;
+                    const voice = document.getElementById('voice-select').value;
+                    speakText(questionText, rate, voice);
+                });
+                
+                questionList.appendChild(questionItem);
+            });
+        }
+        
+        // 提问函数
+        function askQuestion(index) {
+            currentQuestionIndex = index;
+            const question = interviewQuestions[index];
+            
+            // 添加到对话显示
+            addInterviewerMessage(question.question);
+            
+            // 清空用户输入
+            document.getElementById('user-input').value = '';
+            
+            // 隐藏生成的答案
+            document.getElementById('generated-answer').style.display = 'none';
+            
+            // 如果启用了自动语音，朗读问题
+            if (document.getElementById('auto-speak').checked) {
+                const rate = document.getElementById('rate-select').value;
+                const voice = document.getElementById('voice-select').value;
+                setTimeout(() => {
+                    speakText(question.question, rate, voice);
+                }, 500);
+            }
+            
+            // 滚动到底部
+            scrollToBottom();
+        }
+        
+        // 添加面试官消息
+        function addInterviewerMessage(text) {
+            const interviewDisplay = document.getElementById('interview-display');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message interviewer-message';
+            messageDiv.innerHTML = `
+                <div class="avatar interviewer-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="message-content interviewer-content">
+                    <div class="message-sender interviewer-sender">
+                        <span>面接官</span>
+                        <div class="voice-controls">
+                            <button class="voice-btn" title="このメッセージを読み上げる">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="message-text">${text}</div>
+                </div>
+            `;
+            
+            // 为语音按钮添加事件
+            const voiceBtn = messageDiv.querySelector('.voice-btn');
+            voiceBtn.addEventListener('click', () => {
+                const rate = document.getElementById('rate-select').value;
+                const voice = document.getElementById('voice-select').value;
+                speakText(text, rate, voice);
+            });
+            
+            interviewDisplay.appendChild(messageDiv);
+        }
+        
+        // 添加用户消息
+        function addUserMessage(text) {
+            const interviewDisplay = document.getElementById('interview-display');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.innerHTML = `
+                <div class="avatar user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="message-content user-content">
+                    <div class="message-sender user-sender">
+                        <span>あなた</span>
+                        <div class="voice-controls">
+                            <button class="voice-btn" title="この回答を読み上げる">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="message-text">${text}</div>
+                </div>
+            `;
+            
+            // 为语音按钮添加事件
+            const voiceBtn = messageDiv.querySelector('.voice-btn');
+            voiceBtn.addEventListener('click', () => {
+                const rate = document.getElementById('rate-select').value;
+                const voice = document.getElementById('voice-select').value;
+                speakText(text, rate, voice);
+            });
+            
+            interviewDisplay.appendChild(messageDiv);
+        }
+        
+        // 生成回答示例
+        function generateAnswer() {
+            const questionId = interviewQuestions[currentQuestionIndex].id;
+            const answer = sampleAnswers[questionId] || "この質問に対する模範回答は準備中です。";
+            
+            // 显示生成的答案
+            document.getElementById('answer-text').textContent = answer;
+            document.getElementById('generated-answer').style.display = 'block';
+            
+            // 为朗读答案按钮添加事件
+            document.getElementById('read-answer-btn').onclick = () => {
+                const rate = document.getElementById('rate-select').value;
+                const voice = document.getElementById('voice-select').value;
+                speakText(answer, rate, voice);
+            };
+            
+            // 滚动到生成的答案
+            document.getElementById('generated-answer').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // 发送用户回答
+        function sendUserAnswer() {
+            const userInput = document.getElementById('user-input').value.trim();
+            
+            if (!userInput) {
+                alert('回答を入力してください。');
+                return;
+            }
+            
+            // 添加用户消息
+            addUserMessage(userInput);
+            
+            // 清空输入框
+            document.getElementById('user-input').value = '';
+            
+            // 隐藏生成的答案
+            document.getElementById('generated-answer').style.display = 'none';
+            
+            // 滚动到底部
+            scrollToBottom();
+            
+            // 模拟面试官回应（在实际应用中，这里可以集成AI API）
+            setTimeout(() => {
+                let response = "";
+                const currentQuestion = interviewQuestions[currentQuestionIndex].id;
+                
+                // 根据用户回答长度和质量生成简单回应
+                if (userInput.length < 30) {
+                    response = "もう少し詳しくお聞かせいただけますか？具体的なエピソードを交えていただけるとありがたいです。";
+                } else if (userInput.length < 100) {
+                    response = "わかりました。では次の質問に移ります。";
+                } else {
+                    response = "具体的な経験を詳細に説明いただき、ありがとうございます。大変参考になりました。";
+                }
+                
+                // 如果有下一个问题，继续提问
+                if (currentQuestionIndex < interviewQuestions.length - 1) {
+                    currentQuestionIndex++;
+                    const nextQuestion = interviewQuestions[currentQuestionIndex];
+                    response += `<br><br><strong>次の質問:</strong> ${nextQuestion.question}`;
+                    
+                    // 如果启用了自动语音，朗读下一个问题
+                    if (document.getElementById('auto-speak').checked) {
+                        setTimeout(() => {
+                            const rate = document.getElementById('rate-select').value;
+                            const voice = document.getElementById('voice-select').value;
+                            speakText(nextQuestion.question, rate, voice);
+                        }, 1000);
+                    }
+                } else {
+                    response += "<br><br>以上で面接を終了いたします。本日はお時間をいただき、ありがとうございました。";
+                }
+                
+                addInterviewerMessage(response);
+                scrollToBottom();
+            }, 1500);
+        }
+        
+        // 滚动到底部
+        function scrollToBottom() {
+            const interviewDisplay = document.getElementById('interview-display');
+            interviewDisplay.scrollTop = interviewDisplay.scrollHeight;
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化语音识别
+            initSpeechRecognition();
+            
+            // 初始化问题列表
+            initializeQuestionList();
+            
+            // 添加初始问题
+            askQuestion(0);
+            
+            // 绑定按钮事件
+            document.getElementById('send-btn').addEventListener('click', sendUserAnswer);
+            document.getElementById('generate-btn').addEventListener('click', generateAnswer);
+            
+            // 语音输入按钮事件
+            document.getElementById('speak-btn').addEventListener('click', function() {
+                if (speechRecognition) {
+                    if (!isListening) {
+                        try {
+                            speechRecognition.start();
+                        } catch (error) {
+                            console.error('语音识别启动失败:', error);
+                        }
+                    } else {
+                        speechRecognition.stop();
+                    }
+                } else {
+                    alert('このブラウザは音声認識をサポートしていません。');
+                }
+            });
+            
+            // 允许按Enter发送消息（Shift+Enter换行）
+            document.getElementById('user-input').addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendUserAnswer();
+                }
+            });
+            
+            // 语音设置变化时停止当前语音
+            document.getElementById('rate-select').addEventListener('change', stopAllSpeech);
+            document.getElementById('voice-select').addEventListener('change', stopAllSpeech);
+            
+            // 初始滚动到底部
+            scrollToBottom();
+            
+            // 等待语音列表加载
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = function() {
+                    console.log('语音列表已加载');
+                };
+            }
+            
+            // 为现有消息添加语音功能
+            const existingVoiceBtn = document.querySelector('.interviewer-message .voice-btn');
+            if (existingVoiceBtn) {
+                existingVoiceBtn.addEventListener('click', () => {
+                    const messageText = document.querySelector('.interviewer-message .message-text').textContent;
+                    const rate = document.getElementById('rate-select').value;
+                    const voice = document.getElementById('voice-select').value;
+                    speakText(messageText, rate, voice);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
